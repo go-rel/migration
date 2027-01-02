@@ -2,11 +2,14 @@ name: Bump minor version
 
 on: workflow_dispatch
 
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ssh-key: "${{ secrets.PUSH_TAG_PRIVATE_KEY }}"
 
@@ -28,8 +31,9 @@ jobs:
           latest_tag="v0.0.0"
         fi
         # bump version
-        npm install -g semver
-        new_tag=v$(semver $latest_tag -i minor)
+        version="${latest_tag#v}"
+        IFS=. read -r major minor patch <<< "${version%%[-+]*}"
+        new_tag="v${major}.$((minor + 1)).0"
         echo "::debug::New tag is $new_tag"
         # push new tag
         git config user.name "${GITHUB_ACTOR}"
